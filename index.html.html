@@ -1,0 +1,687 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --apex-red:#E24B4A;--apex-red-light:#FCEBEB;--apex-dark:#2C2C2A;
+    --apex-mid:#5F5E5A;--apex-light:#F1EFE8;--apex-green:#3B6D11;
+    --apex-green-light:#EAF3DE;--apex-amber:#BA7517;--apex-amber-light:#FAEEDA;
+  }
+  body{font-family:'DM Sans',sans-serif;background:var(--color-background-tertiary);color:var(--color-text-primary)}
+  h1,h2,h3,.metric-val,.nav-label{font-family:'Barlow Condensed',sans-serif}
+  .shell{display:flex;min-height:100vh}
+  .sidebar{width:200px;flex-shrink:0;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;padding:1.25rem 0}
+  .logo{padding:0 1.25rem 1.5rem;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1rem}
+  .logo-name{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;letter-spacing:1px;color:var(--apex-red);line-height:1}
+  .logo-sub{font-size:10px;color:var(--color-text-tertiary);letter-spacing:2px;text-transform:uppercase}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 1.25rem;cursor:pointer;border-left:2.5px solid transparent;transition:all .15s}
+  .nav-item:hover{background:var(--color-background-secondary)}
+  .nav-item.active{border-left-color:var(--apex-red);background:var(--apex-red-light);color:var(--apex-red)}
+  .nav-item.active .nav-label{color:var(--apex-red)}
+  .nav-label{font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--color-text-secondary)}
+  .nav-item.active .ti{color:var(--apex-red)}
+  .nav-group-label{font-size:10px;letter-spacing:2px;color:var(--color-text-tertiary);padding:1rem 1.25rem .4rem;text-transform:uppercase}
+  .sidebar-footer{margin-top:auto;padding:1rem 1.25rem;border-top:0.5px solid var(--color-border-tertiary)}
+  .trainer-pill{display:flex;align-items:center;gap:8px}
+  .trainer-avatar{width:32px;height:32px;border-radius:50%;background:var(--apex-red);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;color:#fff;flex-shrink:0}
+  .trainer-name{font-size:13px;font-weight:500;color:var(--color-text-primary);line-height:1.2}
+  .trainer-role{font-size:11px;color:var(--color-text-tertiary)}
+  .main{flex:1;overflow:auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.5rem;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);position:sticky;top:0;z-index:10}
+  .topbar-title{font-size:22px;font-weight:700;letter-spacing:.5px}
+  .topbar-right{display:flex;align-items:center;gap:12px}
+  .badge-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);cursor:pointer;font-size:13px;font-weight:500;color:var(--color-text-primary);transition:background .15s}
+  .badge-btn:hover{background:var(--color-background-secondary)}
+  .notif-dot{width:7px;height:7px;border-radius:50%;background:var(--apex-red);display:inline-block}
+  .content{padding:1.5rem}
+  .metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+  .metric-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+  .metric-label{font-size:12px;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+  .metric-val{font-size:32px;font-weight:700;line-height:1;margin-bottom:4px}
+  .metric-delta{font-size:12px;display:flex;align-items:center;gap:4px}
+  .delta-up{color:var(--apex-green)}
+  .delta-down{color:var(--apex-red)}
+  .two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:1.25rem;margin-bottom:1.5rem}
+  .panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+  .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+  .panel-title{font-size:16px;font-weight:700;letter-spacing:.5px}
+  .panel-action{font-size:12px;color:var(--apex-red);cursor:pointer;font-weight:500}
+  .athlete-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .athlete-row:last-child{border-bottom:none}
+  .ath-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;flex-shrink:0}
+  .ath-info{flex:1}
+  .ath-name{font-size:14px;font-weight:500;line-height:1.3}
+  .ath-sport{font-size:12px;color:var(--color-text-tertiary)}
+  .ath-perf{text-align:right}
+  .perf-score{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700}
+  .perf-label{font-size:11px;color:var(--color-text-tertiary)}
+  .status-pill{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+  .status-active{background:var(--apex-green-light);color:var(--apex-green)}
+  .status-rest{background:var(--apex-amber-light);color:var(--apex-amber)}
+  .status-injury{background:var(--apex-red-light);color:var(--apex-red)}
+  .chart-wrap{position:relative;width:100%;height:200px}
+  .schedule-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .schedule-item:last-child{border-bottom:none}
+  .sched-time{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:600;color:var(--color-text-secondary);min-width:52px}
+  .sched-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .sched-title{font-size:13px;font-weight:500}
+  .sched-athlete{font-size:12px;color:var(--color-text-tertiary)}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+  .progress-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .progress-row:last-child{margin-bottom:0}
+  .prog-label{font-size:13px;min-width:90px;color:var(--color-text-secondary)}
+  .prog-bar-wrap{flex:1;height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+  .prog-bar{height:100%;border-radius:4px;transition:width .6s ease}
+  .prog-val{font-size:12px;font-weight:500;min-width:32px;text-align:right;font-family:'Barlow Condensed',sans-serif}
+  .tab-row{display:flex;gap:0;margin-bottom:1rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;width:fit-content}
+  .tab{padding:6px 16px;font-size:13px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);border-right:0.5px solid var(--color-border-tertiary);font-weight:500;transition:background .15s}
+  .tab:last-child{border-right:none}
+  .tab.active{background:var(--apex-red);color:#fff}
+  .tab:hover:not(.active){background:var(--color-background-secondary)}
+  .input-row{display:flex;gap:8px;margin-bottom:1rem}
+  .search-input{flex:1;padding:7px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);font-size:13px;color:var(--color-text-primary)}
+  .add-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--apex-red);color:#fff;border:none;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+  .add-btn:hover{opacity:.9}
+  .full-panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1.5rem}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:8px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--color-text-tertiary);border-bottom:0.5px solid var(--color-border-tertiary);font-weight:500}
+  td{padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--color-background-secondary)}
+  .page{display:none}
+  .page.active{display:block}
+  .empty-state{text-align:center;padding:3rem 1rem;color:var(--color-text-tertiary);font-size:14px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+  .form-group label{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+  .form-group input,.form-group select{width:100%;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);font-size:13px;color:var(--color-text-primary);font-family:'DM Sans',sans-serif}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:1.5rem;width:460px;max-width:95vw;border:0.5px solid var(--color-border-secondary)}
+  .modal-title{font-size:18px;font-weight:700;margin-bottom:1.25rem;font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem}
+  .btn-secondary{padding:8px 16px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--color-text-primary)}
+  .btn-primary{padding:8px 16px;border:none;background:var(--apex-red);color:#fff;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+  .alert-banner{background:var(--apex-red-light);border-left:3px solid var(--apex-red);border-radius:var(--border-radius-md);padding:10px 14px;margin-bottom:1rem;font-size:13px;color:var(--apex-red);display:flex;align-items:center;gap:8px}
+</style>
+
+<h2 class="sr-only">Apex Performance Elite Trainer Dashboard — manage athletes, sessions, and performance metrics</h2>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-name">APEX</div>
+      <div class="logo-sub">Performance</div>
+    </div>
+    <span class="nav-group-label">Main</span>
+    <div class="nav-item active" onclick="navigate('dashboard',this)">
+      <i class="ti ti-dashboard" aria-hidden="true" style="font-size:17px"></i>
+      <span class="nav-label">Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="navigate('athletes',this)">
+      <i class="ti ti-users" aria-hidden="true" style="font-size:17px"></i>
+      <span class="nav-label">Athletes</span>
+    </div>
+    <div class="nav-item" onclick="navigate('sessions',this)">
+      <i class="ti ti-calendar" aria-hidden="true" style="font-size:17px"></i>
+      <span class="nav-label">Sessions</span>
+    </div>
+    <div class="nav-item" onclick="navigate('performance',this)">
+      <i class="ti ti-chart-line" aria-hidden="true" style="font-size:17px"></i>
+      <span class="nav-label">Performance</span>
+    </div>
+    <span class="nav-group-label">Tools</span>
+    <div class="nav-item" onclick="navigate('programs',this)">
+      <i class="ti ti-clipboard-list" aria-hidden="true" style="font-size:17px"></i>
+      <span class="nav-label">Programs</span>
+    </div>
+    <div class="nav-item" onclick="navigate('nutrition',this)">
+      <i class="ti ti-salad" aria-hidden="true" style="font-size:17px"></i>
+      <span class="nav-label">Nutrition</span>
+    </div>
+    <div class="sidebar-footer">
+      <div class="trainer-pill">
+        <div class="trainer-avatar">AK</div>
+        <div>
+          <div class="trainer-name">Alex Kim</div>
+          <div class="trainer-role">Head Coach</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="badge-btn"><i class="ti ti-search" aria-hidden="true"></i> Search</div>
+        <div class="badge-btn"><i class="ti ti-bell" aria-hidden="true"></i> <span class="notif-dot"></span></div>
+        <div class="badge-btn"><i class="ti ti-settings" aria-hidden="true"></i> Settings</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active content" id="page-dashboard">
+      <div class="alert-banner">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        <strong>Injury alert:</strong> Marcus Thompson flagged with hamstring strain. Review training load.
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Active Athletes</div>
+          <div class="metric-val" style="color:var(--apex-red)">24</div>
+          <div class="metric-delta delta-up"><i class="ti ti-arrow-up" style="font-size:12px"></i> +3 this month</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Sessions This Week</div>
+          <div class="metric-val">38</div>
+          <div class="metric-delta delta-up"><i class="ti ti-arrow-up" style="font-size:12px"></i> +12% vs last week</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Avg Performance Score</div>
+          <div class="metric-val">82.4</div>
+          <div class="metric-delta delta-up"><i class="ti ti-arrow-up" style="font-size:12px"></i> +4.2 pts</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Injury Rate</div>
+          <div class="metric-val" style="color:var(--apex-amber)">4.2%</div>
+          <div class="metric-delta delta-down"><i class="ti ti-arrow-down" style="font-size:12px"></i> -1.1% vs last month</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Weekly Load Overview</span>
+            <div class="tab-row">
+              <div class="tab active" onclick="switchChartTab('volume',this)">Volume</div>
+              <div class="tab" onclick="switchChartTab('intensity',this)">Intensity</div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="loadChart" role="img" aria-label="Bar chart of weekly training load by day">Mon–Sun training load data shown.</canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Today's Schedule</span><span class="panel-action">View all</span></div>
+          <div class="schedule-item">
+            <span class="sched-time">6:00</span>
+            <span class="sched-dot" style="background:var(--apex-red)"></span>
+            <div><div class="sched-title">Sprint Intervals</div><div class="sched-athlete">Sarah Chen · Track</div></div>
+          </div>
+          <div class="schedule-item">
+            <span class="sched-time">8:30</span>
+            <span class="sched-dot" style="background:#378ADD"></span>
+            <div><div class="sched-title">Strength Block A</div><div class="sched-athlete">Group — 6 athletes</div></div>
+          </div>
+          <div class="schedule-item">
+            <span class="sched-time">10:00</span>
+            <span class="sched-dot" style="background:var(--apex-green)"></span>
+            <div><div class="sched-title">Recovery & Mobility</div><div class="sched-athlete">Marcus Thompson</div></div>
+          </div>
+          <div class="schedule-item">
+            <span class="sched-time">14:00</span>
+            <span class="sched-dot" style="background:#BA7517"></span>
+            <div><div class="sched-title">Power Endurance</div><div class="sched-athlete">Jamie Osei · Swim</div></div>
+          </div>
+          <div class="schedule-item">
+            <span class="sched-time">16:30</span>
+            <span class="sched-dot" style="background:#D4537E"></span>
+            <div><div class="sched-title">Skills Assessment</div><div class="sched-athlete">Priya Nair · Tennis</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Top Athletes</span><span class="panel-action" onclick="navigate('athletes',document.querySelector('[onclick*=athletes]'))">See all</span></div>
+          <div id="top-athletes-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Training Focus Split</span></div>
+          <div class="chart-wrap" style="height:180px">
+            <canvas id="focusChart" role="img" aria-label="Donut chart showing training focus split">Strength 35%, Endurance 28%, Speed 22%, Recovery 15%</canvas>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:var(--color-text-secondary)">
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#E24B4A"></span>Strength 35%</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#378ADD"></span>Endurance 28%</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#639922"></span>Speed 22%</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#BA7517"></span>Recovery 15%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATHLETES PAGE -->
+    <div class="page content" id="page-athletes">
+      <div class="full-panel">
+        <div class="panel-header">
+          <span class="panel-title">Athlete Roster</span>
+          <button class="add-btn" onclick="document.getElementById('addAthleteModal').classList.add('open')">
+            <i class="ti ti-plus" aria-hidden="true"></i> Add Athlete
+          </button>
+        </div>
+        <div class="input-row">
+          <input class="search-input" type="search" placeholder="Search athletes..." oninput="filterAthletes(this.value)" aria-label="Search athletes">
+          <select class="search-input" style="flex:0;width:140px" onchange="filterAthletesSport(this.value)" aria-label="Filter by sport">
+            <option value="">All Sports</option>
+            <option>Track</option><option>Swimming</option><option>Tennis</option><option>Football</option><option>Basketball</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Athlete</th><th>Sport</th><th>Status</th><th>Score</th><th>Load (wk)</th><th>Last Session</th><th></th></tr></thead>
+            <tbody id="athlete-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSIONS PAGE -->
+    <div class="page content" id="page-sessions">
+      <div class="full-panel">
+        <div class="panel-header">
+          <span class="panel-title">Training Sessions</span>
+          <button class="add-btn" onclick="document.getElementById('addSessionModal').classList.add('open')">
+            <i class="ti ti-plus" aria-hidden="true"></i> New Session
+          </button>
+        </div>
+        <div class="tab-row" style="margin-bottom:1rem">
+          <div class="tab active" onclick="filterSessions('all',this)">All</div>
+          <div class="tab" onclick="filterSessions('today',this)">Today</div>
+          <div class="tab" onclick="filterSessions('upcoming',this)">Upcoming</div>
+          <div class="tab" onclick="filterSessions('completed',this)">Completed</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Session</th><th>Athlete(s)</th><th>Type</th><th>Date & Time</th><th>Duration</th><th>Status</th></tr></thead>
+            <tbody id="sessions-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFORMANCE PAGE -->
+    <div class="page content" id="page-performance">
+      <div class="metrics-grid">
+        <div class="metric-card"><div class="metric-label">Avg VO2 Max</div><div class="metric-val">54.8</div><div class="metric-delta delta-up"><i class="ti ti-arrow-up" style="font-size:12px"></i> +2.3 ml/kg</div></div>
+        <div class="metric-card"><div class="metric-label">Avg Power Output</div><div class="metric-val">312<span style="font-size:16px;font-weight:400"> W</span></div><div class="metric-delta delta-up"><i class="ti ti-arrow-up" style="font-size:12px"></i> +18W</div></div>
+        <div class="metric-card"><div class="metric-label">Avg Sprint Time</div><div class="metric-val">10.4<span style="font-size:16px;font-weight:400">s</span></div><div class="metric-delta delta-up"><i class="ti ti-arrow-up" style="font-size:12px"></i> -0.3s faster</div></div>
+        <div class="metric-card"><div class="metric-label">Recovery Index</div><div class="metric-val" style="color:var(--apex-green)">87%</div><div class="metric-delta delta-up"><i class="ti ti-arrow-up" style="font-size:12px"></i> +5%</div></div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Performance Trend (12 weeks)</span></div>
+          <div class="chart-wrap" style="height:220px">
+            <canvas id="trendChart" role="img" aria-label="Line chart of team performance score over 12 weeks">Performance trend from week 1 to week 12.</canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Athlete Benchmarks</span></div>
+          <div style="margin-top:.5rem">
+            <div class="progress-row"><span class="prog-label">Strength</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:78%;background:var(--apex-red)"></div></div><span class="prog-val">78%</span></div>
+            <div class="progress-row"><span class="prog-label">Speed</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:85%;background:#378ADD"></div></div><span class="prog-val">85%</span></div>
+            <div class="progress-row"><span class="prog-label">Endurance</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:72%;background:#639922"></div></div><span class="prog-val">72%</span></div>
+            <div class="progress-row"><span class="prog-label">Power</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:68%;background:#BA7517"></div></div><span class="prog-val">68%</span></div>
+            <div class="progress-row"><span class="prog-label">Flexibility</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:60%;background:#D4537E"></div></div><span class="prog-val">60%</span></div>
+            <div class="progress-row"><span class="prog-label">Recovery</span><div class="prog-bar-wrap"><div class="prog-bar" style="width:87%;background:#3B6D11"></div></div><span class="prog-val">87%</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="full-panel">
+        <div class="panel-header"><span class="panel-title">Individual Leaderboard</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Athlete</th><th>Sport</th><th>Strength</th><th>Speed</th><th>Endurance</th><th>Overall</th></tr></thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRAMS PAGE -->
+    <div class="page content" id="page-programs">
+      <div class="three-col">
+        <div class="panel">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--apex-red);font-weight:500;margin-bottom:6px">Active</div>
+          <div class="panel-title" style="margin-bottom:8px">12-Week Power Block</div>
+          <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px">Strength + power development for track athletes. Week 7 of 12.</div>
+          <div class="prog-bar-wrap" style="margin-bottom:6px"><div class="prog-bar" style="width:58%;background:var(--apex-red)"></div></div>
+          <div style="font-size:12px;color:var(--color-text-tertiary)">58% complete · 8 athletes</div>
+        </div>
+        <div class="panel">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#378ADD;font-weight:500;margin-bottom:6px">Active</div>
+          <div class="panel-title" style="margin-bottom:8px">Endurance Base Phase</div>
+          <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px">Aerobic base building for swimmers and endurance athletes. Week 3 of 8.</div>
+          <div class="prog-bar-wrap" style="margin-bottom:6px"><div class="prog-bar" style="width:37%;background:#378ADD"></div></div>
+          <div style="font-size:12px;color:var(--color-text-tertiary)">37% complete · 5 athletes</div>
+        </div>
+        <div class="panel">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#639922;font-weight:500;margin-bottom:6px">Active</div>
+          <div class="panel-title" style="margin-bottom:8px">Injury Prevention Protocol</div>
+          <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px">Prehab, mobility, and corrective work. Ongoing rolling program.</div>
+          <div class="prog-bar-wrap" style="margin-bottom:6px"><div class="prog-bar" style="width:100%;background:#639922"></div></div>
+          <div style="font-size:12px;color:var(--color-text-tertiary)">Ongoing · 24 athletes</div>
+        </div>
+      </div>
+      <div class="full-panel">
+        <div class="panel-header"><span class="panel-title">Program Library</span><button class="add-btn"><i class="ti ti-plus" aria-hidden="true"></i> New Program</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Program</th><th>Category</th><th>Duration</th><th>Athletes</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><strong>12-Week Power Block</strong></td><td>Strength & Power</td><td>12 weeks</td><td>8</td><td><span class="status-pill status-active">Active</span></td></tr>
+              <tr><td><strong>Endurance Base Phase</strong></td><td>Cardiovascular</td><td>8 weeks</td><td>5</td><td><span class="status-pill status-active">Active</span></td></tr>
+              <tr><td><strong>Injury Prevention Protocol</strong></td><td>Prehab / Mobility</td><td>Ongoing</td><td>24</td><td><span class="status-pill status-active">Active</span></td></tr>
+              <tr><td><strong>Speed & Agility Camp</strong></td><td>Speed</td><td>4 weeks</td><td>0</td><td><span class="status-pill status-rest">Draft</span></td></tr>
+              <tr><td><strong>Pre-Season Conditioning</strong></td><td>General Fitness</td><td>6 weeks</td><td>0</td><td><span class="status-pill status-rest">Archived</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- NUTRITION PAGE -->
+    <div class="page content" id="page-nutrition">
+      <div class="metrics-grid">
+        <div class="metric-card"><div class="metric-label">Avg Daily Calories</div><div class="metric-val">3,240</div><div class="metric-delta delta-up"><i class="ti ti-check" style="font-size:12px"></i> On target</div></div>
+        <div class="metric-card"><div class="metric-label">Avg Protein</div><div class="metric-val">184<span style="font-size:16px;font-weight:400">g</span></div><div class="metric-delta delta-down"><i class="ti ti-arrow-down" style="font-size:12px"></i> 8g below target</div></div>
+        <div class="metric-card"><div class="metric-label">Hydration Score</div><div class="metric-val" style="color:var(--apex-green)">91%</div><div class="metric-delta delta-up"><i class="ti ti-arrow-up" style="font-size:12px"></i> +3%</div></div>
+        <div class="metric-card"><div class="metric-label">Compliance Rate</div><div class="metric-val">78%</div><div class="metric-delta delta-up"><i class="ti ti-arrow-up" style="font-size:12px"></i> +5%</div></div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Macro Distribution (avg)</span></div>
+          <div class="chart-wrap" style="height:200px">
+            <canvas id="macroChart" role="img" aria-label="Donut chart of macro nutrient distribution">Carbs 45%, Protein 30%, Fats 25%</canvas>
+          </div>
+          <div style="display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--color-text-secondary)">
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#E24B4A"></span>Carbs 45%</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#378ADD"></span>Protein 30%</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#BA7517"></span>Fats 25%</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Nutrition Alerts</span></div>
+          <div class="schedule-item"><span class="sched-dot" style="background:var(--apex-red);flex-shrink:0"></span><div><div class="sched-title">Marcus Thompson — low iron intake (3 days)</div><div class="sched-athlete">Recommend: red meat or supplement</div></div></div>
+          <div class="schedule-item"><span class="sched-dot" style="background:var(--apex-amber);flex-shrink:0"></span><div><div class="sched-title">Sarah Chen — caloric deficit during taper</div><div class="sched-athlete">Adjust pre-race nutrition plan</div></div></div>
+          <div class="schedule-item"><span class="sched-dot" style="background:#639922;flex-shrink:0"></span><div><div class="sched-title">Jamie Osei — protein targets met (7 days)</div><div class="sched-athlete">Keep current meal plan</div></div></div>
+          <div class="schedule-item"><span class="sched-dot" style="background:var(--apex-red);flex-shrink:0"></span><div><div class="sched-title">Priya Nair — dehydration risk flagged</div><div class="sched-athlete">Increase daily fluid intake by 500ml</div></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add Athlete Modal -->
+<div class="modal-overlay" id="addAthleteModal" role="dialog" aria-modal="true" aria-labelledby="modal-title-athlete">
+  <div class="modal">
+    <div class="modal-title" id="modal-title-athlete">Add New Athlete</div>
+    <div class="form-grid">
+      <div class="form-group"><label>First Name</label><input type="text" id="ath-fname" placeholder="e.g. Sarah"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="ath-lname" placeholder="e.g. Chen"></div>
+      <div class="form-group"><label>Sport</label>
+        <select id="ath-sport">
+          <option>Track</option><option>Swimming</option><option>Tennis</option><option>Football</option><option>Basketball</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select id="ath-status"><option>Active</option><option>Rest</option><option>Injury</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="document.getElementById('addAthleteModal').classList.remove('open')">Cancel</button>
+      <button class="btn-primary" onclick="addAthlete()">Add Athlete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Session Modal -->
+<div class="modal-overlay" id="addSessionModal" role="dialog" aria-modal="true" aria-labelledby="modal-title-session">
+  <div class="modal">
+    <div class="modal-title" id="modal-title-session">New Training Session</div>
+    <div class="form-grid">
+      <div class="form-group" style="grid-column:1/-1"><label>Session Name</label><input type="text" id="sess-name" placeholder="e.g. Sprint Intervals"></div>
+      <div class="form-group"><label>Type</label>
+        <select id="sess-type"><option>Strength</option><option>Speed</option><option>Endurance</option><option>Recovery</option><option>Skills</option></select>
+      </div>
+      <div class="form-group"><label>Duration (min)</label><input type="number" id="sess-dur" value="60" min="15" max="240"></div>
+      <div class="form-group"><label>Date</label><input type="date" id="sess-date"></div>
+      <div class="form-group"><label>Time</label><input type="time" id="sess-time" value="09:00"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="document.getElementById('addSessionModal').classList.remove('open')">Cancel</button>
+      <button class="btn-primary" onclick="addSession()">Create Session</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const COLORS = {red:'#E24B4A',blue:'#378ADD',green:'#639922',amber:'#BA7517',pink:'#D4537E',teal:'#1D9E75'};
+const avatarColors = ['#E24B4A','#378ADD','#639922','#BA7517','#D4537E','#1D9E75','#7F77DD'];
+
+let athletes = [
+  {id:1,fn:'Sarah',ln:'Chen',sport:'Track',status:'Active',score:91,load:340,last:'Today'},
+  {id:2,fn:'Marcus',ln:'Thompson',sport:'Football',status:'Injury',score:78,load:120,last:'3 days ago'},
+  {id:3,fn:'Jamie',ln:'Osei',sport:'Swimming',status:'Active',score:87,load:280,last:'Yesterday'},
+  {id:4,fn:'Priya',ln:'Nair',sport:'Tennis',status:'Active',score:83,load:310,last:'Today'},
+  {id:5,fn:'Lucas',ln:'Ferreira',sport:'Track',status:'Active',score:79,load:290,last:'Yesterday'},
+  {id:6,fn:'Aisha',ln:'Mwangi',sport:'Basketball',status:'Rest',score:85,load:80,last:'4 days ago'},
+  {id:7,fn:'Daniel',ln:'Park',sport:'Swimming',status:'Active',score:88,load:320,last:'Today'},
+  {id:8,fn:'Zoe',ln:'Andersen',sport:'Tennis',status:'Active',score:76,load:260,last:'Yesterday'},
+];
+
+let sessions = [
+  {name:'Sprint Intervals',athletes:'Sarah Chen',type:'Speed',date:'2026-05-18',time:'06:00',dur:60,status:'Upcoming'},
+  {name:'Strength Block A',athletes:'Group (6)',type:'Strength',date:'2026-05-18',time:'08:30',dur:90,status:'Upcoming'},
+  {name:'Recovery & Mobility',athletes:'Marcus Thompson',type:'Recovery',date:'2026-05-18',time:'10:00',dur:45,status:'Upcoming'},
+  {name:'Power Endurance',athletes:'Jamie Osei',type:'Endurance',date:'2026-05-18',time:'14:00',dur:75,status:'Upcoming'},
+  {name:'Skills Assessment',athletes:'Priya Nair',type:'Skills',date:'2026-05-17',time:'15:00',dur:60,status:'Completed'},
+  {name:'Lactate Threshold Run',athletes:'Sarah Chen',type:'Endurance',date:'2026-05-17',time:'07:00',dur:80,status:'Completed'},
+  {name:'Swim Time Trials',athletes:'Daniel Park',type:'Speed',date:'2026-05-19',time:'07:30',dur:90,status:'Upcoming'},
+];
+
+let nextAthId = 9;
+let sessFilter = 'all';
+
+function initials(fn,ln){return (fn[0]+ln[0]).toUpperCase()}
+function avatarColor(i){return avatarColors[i%avatarColors.length]}
+function statusPill(s){
+  const m={Active:'status-active',Rest:'status-rest',Injury:'status-injury'};
+  return `<span class="status-pill ${m[s]||''}">${s}</span>`;
+}
+
+function renderAthletes(list){
+  const body = document.getElementById('athlete-table-body');
+  body.innerHTML = list.map((a,i)=>`<tr>
+    <td style="display:flex;align-items:center;gap:10px;padding:10px 12px">
+      <div class="ath-avatar" style="background:${avatarColor(i)};color:#fff">${initials(a.fn,a.ln)}</div>
+      <div><div style="font-size:14px;font-weight:500">${a.fn} ${a.ln}</div></div>
+    </td>
+    <td>${a.sport}</td>
+    <td>${statusPill(a.status)}</td>
+    <td><span style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700">${a.score}</span>/100</td>
+    <td>${a.load} AU</td>
+    <td style="color:var(--color-text-tertiary)">${a.last}</td>
+    <td><span style="cursor:pointer;color:var(--color-text-tertiary);font-size:13px"><i class="ti ti-dots-vertical" aria-hidden="true"></i></span></td>
+  </tr>`).join('');
+}
+
+function renderTopAthletes(){
+  const sorted = [...athletes].sort((a,b)=>b.score-a.score).slice(0,5);
+  document.getElementById('top-athletes-list').innerHTML = sorted.map((a,i)=>`
+    <div class="athlete-row">
+      <div class="ath-avatar" style="background:${avatarColor(i)};color:#fff">${initials(a.fn,a.ln)}</div>
+      <div class="ath-info"><div class="ath-name">${a.fn} ${a.ln}</div><div class="ath-sport">${a.sport}</div></div>
+      <div class="ath-perf">
+        <div class="perf-score" style="color:${a.score>=85?COLORS.green:a.score>=75?COLORS.amber:COLORS.red}">${a.score}</div>
+        <div class="perf-label">score</div>
+      </div>
+      ${statusPill(a.status)}
+    </div>`).join('');
+}
+
+function renderSessions(filter){
+  const today='2026-05-18';
+  let list = sessions;
+  if(filter==='today') list=sessions.filter(s=>s.date===today);
+  else if(filter==='upcoming') list=sessions.filter(s=>s.status==='Upcoming');
+  else if(filter==='completed') list=sessions.filter(s=>s.status==='Completed');
+  const typeColors={Speed:COLORS.red,Strength:COLORS.blue,Endurance:COLORS.green,Recovery:COLORS.teal,Skills:COLORS.pink};
+  document.getElementById('sessions-table-body').innerHTML = list.map(s=>`<tr>
+    <td><strong>${s.name}</strong></td>
+    <td>${s.athletes}</td>
+    <td><span style="font-size:12px;padding:2px 8px;border-radius:20px;background:${typeColors[s.type]||'#888'}22;color:${typeColors[s.type]||'#888'};font-weight:500">${s.type}</span></td>
+    <td>${s.date} ${s.time}</td>
+    <td>${s.dur} min</td>
+    <td>${statusPill(s.status==='Completed'?'Active':s.status==='Upcoming'?'Rest':'Rest').replace(s.status==='Completed'?'Active':'Rest',s.status)}</td>
+  </tr>`).join('') || '<tr><td colspan="6" class="empty-state">No sessions found.</td></tr>';
+}
+
+function renderLeaderboard(){
+  const sorted = [...athletes].sort((a,b)=>b.score-a.score);
+  document.getElementById('leaderboard-body').innerHTML = sorted.map((a,i)=>`<tr>
+    <td><strong style="font-family:'Barlow Condensed',sans-serif;font-size:16px">${i+1}</strong></td>
+    <td style="display:flex;align-items:center;gap:8px;padding:10px 12px">
+      <div class="ath-avatar" style="background:${avatarColor(i)};color:#fff;width:28px;height:28px;font-size:12px">${initials(a.fn,a.ln)}</div>${a.fn} ${a.ln}
+    </td>
+    <td>${a.sport}</td>
+    <td>${Math.round(70+Math.random()*20)}%</td>
+    <td>${Math.round(70+Math.random()*20)}%</td>
+    <td>${Math.round(70+Math.random()*20)}%</td>
+    <td><strong style="font-family:'Barlow Condensed',sans-serif;font-size:18px;color:${a.score>=85?COLORS.green:a.score>=75?COLORS.amber:COLORS.red}">${a.score}</strong></td>
+  </tr>`).join('');
+}
+
+function filterAthletes(q){
+  const sport = document.querySelector('select[onchange*=filterAthletesSport]').value;
+  renderAthletes(athletes.filter(a=>{
+    const match=(a.fn+' '+a.ln).toLowerCase().includes(q.toLowerCase());
+    return match && (!sport||a.sport===sport);
+  }));
+}
+function filterAthletesSport(s){
+  const q = document.querySelector('input[aria-label="Search athletes"]').value;
+  renderAthletes(athletes.filter(a=>{
+    return (a.fn+' '+a.ln).toLowerCase().includes(q.toLowerCase()) && (!s||a.sport===s);
+  }));
+}
+function filterSessions(f,el){
+  sessFilter=f;
+  document.querySelectorAll('#page-sessions .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderSessions(f);
+}
+
+function addAthlete(){
+  const fn=document.getElementById('ath-fname').value.trim()||'New';
+  const ln=document.getElementById('ath-lname').value.trim()||'Athlete';
+  const sport=document.getElementById('ath-sport').value;
+  const status=document.getElementById('ath-status').value;
+  athletes.push({id:nextAthId++,fn,ln,sport,status,score:Math.round(70+Math.random()*20),load:Math.round(150+Math.random()*200),last:'Today'});
+  renderAthletes(athletes);
+  renderTopAthletes();
+  renderLeaderboard();
+  document.getElementById('addAthleteModal').classList.remove('open');
+  document.getElementById('ath-fname').value='';
+  document.getElementById('ath-lname').value='';
+}
+
+function addSession(){
+  const name=document.getElementById('sess-name').value.trim()||'New Session';
+  const type=document.getElementById('sess-type').value;
+  const dur=document.getElementById('sess-dur').value;
+  const date=document.getElementById('sess-date').value||'2026-05-20';
+  const time=document.getElementById('sess-time').value;
+  sessions.unshift({name,athletes:'TBD',type,date,time,dur,status:'Upcoming'});
+  renderSessions(sessFilter);
+  document.getElementById('addSessionModal').classList.remove('open');
+  document.getElementById('sess-name').value='';
+}
+
+function navigate(page,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('page-title').textContent = {
+    dashboard:'Dashboard',athletes:'Athletes',sessions:'Sessions',
+    performance:'Performance',programs:'Programs',nutrition:'Nutrition'
+  }[page]||page;
+  if(page==='athletes') renderAthletes(athletes);
+  if(page==='sessions') renderSessions(sessFilter);
+  if(page==='performance'){renderLeaderboard();setTimeout(initTrendChart,50)}
+  if(page==='nutrition') setTimeout(initMacroChart,50);
+}
+
+let loadChart,focusChart,trendChart,macroChart;
+let currentChartData = 'volume';
+
+const volData = [38,52,44,61,70,48,29];
+const intData = [6.2,7.8,6.8,8.1,8.4,7.2,5.5];
+
+function initLoadChart(){
+  if(loadChart) loadChart.destroy();
+  const ctx=document.getElementById('loadChart');
+  if(!ctx) return;
+  loadChart=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets:[{label:currentChartData==='volume'?'AU (training load)':'RPE',data:currentChartData==='volume'?volData:intData,backgroundColor:volData.map((_,i)=>i===4?COLORS.red+'cc':COLORS.red+'44'),borderRadius:4,borderSkipped:false}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#888'}},y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{color:'#888'}}}}
+  });
+}
+
+function switchChartTab(type,el){
+  currentChartData=type;
+  document.querySelectorAll('#page-dashboard .tab-row .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  initLoadChart();
+}
+
+function initFocusChart(){
+  if(focusChart) focusChart.destroy();
+  const ctx=document.getElementById('focusChart');
+  if(!ctx) return;
+  focusChart=new Chart(ctx,{
+    type:'doughnut',
+    data:{labels:['Strength','Endurance','Speed','Recovery'],datasets:[{data:[35,28,22,15],backgroundColor:[COLORS.red,COLORS.blue,COLORS.green,COLORS.amber],borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}
+  });
+}
+
+function initTrendChart(){
+  if(trendChart) trendChart.destroy();
+  const ctx=document.getElementById('trendChart');
+  if(!ctx) return;
+  trendChart=new Chart(ctx,{
+    type:'line',
+    data:{labels:['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12'],
+      datasets:[{label:'Team Score',data:[74,76,75,78,80,79,82,81,84,83,85,87],borderColor:COLORS.red,backgroundColor:COLORS.red+'18',fill:true,tension:0.4,pointBackgroundColor:COLORS.red,pointRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#888'}},y:{min:65,max:95,grid:{color:'rgba(0,0,0,.05)'},ticks:{color:'#888'}}}}
+  });
+}
+
+function initMacroChart(){
+  if(macroChart) macroChart.destroy();
+  const ctx=document.getElementById('macroChart');
+  if(!ctx) return;
+  macroChart=new Chart(ctx,{
+    type:'doughnut',
+    data:{labels:['Carbs','Protein','Fats'],datasets:[{data:[45,30,25],backgroundColor:[COLORS.red,COLORS.blue,COLORS.amber],borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}
+  });
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o) o.classList.remove('open')})
+});
+
+renderTopAthletes();
+renderAthletes(athletes);
+renderSessions(sessFilter);
+setTimeout(()=>{initLoadChart();initFocusChart();},80);
+</script>
